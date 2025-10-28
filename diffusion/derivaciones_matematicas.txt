@@ -1,0 +1,68 @@
+## 🧠 Recordatorio: ¿Qué es `marginal_prob_std(t)`?
+
+Para VE (Variance Exploding), el ruido acumulado sigue:
+
+\[
+q(x_t \mid x_0) = \mathcal{N}(x_0, \sigma(t)^2 I)
+\]
+
+pero **eso es cierto para VP**. En **VE**, se acumula de forma distinta porque el proceso no es aditivo, sino multiplicativo, y:
+
+\[
+q(x_t | x_0) = \mathcal{N}(x_0, s(t)^2 I)
+\quad \text{donde } s(t)^2 = \int_0^t g(s)^2 \, ds
+\]
+
+Y por definición, si \(\sigma(t)\) es como en VE:
+
+\[
+\sigma(t) = \sigma_{\min} \cdot \left(\frac{\sigma_{\max}}{\sigma_{\min}}\right)^t
+\]
+
+Entonces la **varianza marginal** acumulada es:
+
+\[
+\text{Var}(x_t) = \frac{1}{2\log(\sigma_{\max} / \sigma_{\min})} \cdot \left(\sigma(t)^2 - \sigma_{\min}^2\right)
+\]
+
+Por tanto, el **std marginal** es:
+
+\[
+\boxed{
+\text{marginal\_prob\_std}(t) = \sqrt{
+\frac{\sigma(t)^2 - \sigma_{\min}^2}{2 \log(\sigma_{\max} / \sigma_{\min})}
+}
+}
+\]
+
+Vamos a derivar e implementar el método `marginal_prob_std` para el proceso **VP (Variance Preserving)**, teniendo en cuenta que usas un **schedule continuo** para \(\beta(t)\).
+
+---
+
+## 🧮 Derivación de la varianza marginal en VP
+
+El proceso SDE de VP es:
+
+\[
+dx = -\frac{1}{2} \beta(t) x\, dt + \sqrt{\beta(t)}\, d\mathbf{w}
+\]
+
+Este es un **Ornstein–Uhlenbeck process**, y su solución exacta tiene la forma:
+
+\[
+x(t) \sim \mathcal{N} \left( x_0 \cdot \exp\left(-\frac{1}{2} \int_0^t \beta(s) ds\right),\; \left(1 - \exp\left(-\int_0^t \beta(s) ds\right)\right) \cdot I \right)
+\]
+
+Por tanto, la **varianza marginal acumulada** (el ruido inyectado) es:
+
+\[
+\text{Var}(x_t) = 1 - \exp\left(- \int_0^t \beta(s) ds \right)
+\]
+
+Así que la **desviación estándar marginal** es:
+
+\[
+\boxed{
+\text{marginal\_prob\_std}(t) = \sqrt{1 - \exp\left(- \int_0^t \beta(s) ds \right)}
+}
+\]

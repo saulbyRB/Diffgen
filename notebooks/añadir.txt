@@ -1,0 +1,31 @@
+Additional Notebooks
+Here are outline suggestions for your other notebooks:
+02_sampling_methods.ipynb
+
+Compare different samplers (Euler-Maruyama, Predictor-Corrector, etc.)
+Show convergence rates and computational costs
+Visualize generated samples with each method
+
+03_noise_schedules.ipynb
+
+Compare linear vs. cosine schedules
+Show the impact on training stability and generation quality
+Provide guidance on choosing the right schedule
+
+04_quality_metrics.ipynb
+
+Implement and demonstrate BPD, FID, and Inception Score calculation
+Compare generated images using different metrics
+Analyze trade-offs between different model configurations
+
+05_conditional_generation.ipynb
+
+Demonstrate class-conditional generation
+Show image imputation/inpainting techniques
+Compare conditional vs. unconditional samples
+
+06_advanced_applications.ipynb
+
+Show specialized applications (super-resolution, style transfer)
+Provide end-to-end workflows for real use cases
+Benchmark against other methods

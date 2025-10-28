@@ -1,0 +1,5 @@
+# Ignorar el dataset CIFAR-10
+notebooks/data/cifar-10-python.tar.gz
+
+# Ignorar todos los archivos grandes de una carpeta
+notebooks/data/*.tar.gz

@@ -1,0 +1,74 @@
+Muy buena observación — lo que planteas toca una diferencia **conceptual y práctica** clave entre:
+
+### ➤ Pasar directamente un valor de `sigma` vs.
+### ➤ Usar un `sigma_schedule` con `sigma_min`, `sigma_max`
+
+---
+
+## 🎯 ¿Qué es mejor?
+
+Depende de lo que estés modelando y de **cuánto control** quieras tener sobre el proceso de difusión.
+
+---
+
+### ✅ **Usar `sigma_schedule`, `sigma_min`, `sigma_max` (como tú haces):**
+
+**Ventajas:**
+- Más **flexible y generalizable**: puedes probar distintos *schedules* (lineal, exponencial, sigmoidal, etc.) sin cambiar la implementación.
+- Te permite **visualizar o comparar** cómo afecta el crecimiento de la varianza en el entrenamiento.
+- Es coherente con otros procesos como VP y SubVP que también usan schedules.
+
+**Ejemplo matemático:** si defines
+
+\[
+\sigma(t) = \sigma_{\text{min}} + (\sigma_{\text{max}} - \sigma_{\text{min}}) \cdot \text{schedule}(t)
+\]
+
+puedes cambiar solo la función `schedule(t)` para experimentar diferentes evoluciones sin cambiar el resto del modelo.
+
+---
+
+### ✅ **Pasar `sigma` directamente (como tu profe):**
+
+**Ventajas:**
+- Simplicidad: útil para probar rápidamente un caso como **Brownian motion** con un solo parámetro \(\sigma\).
+- Tiene sentido si tu modelo asume \(\sigma(t) = \sigma \cdot t\) o un crecimiento logarítmico fijo.
+
+**Peeero...** eso **rompe la abstracción de schedules** si luego decides variar cómo cambia \(\sigma(t)\). Es decir, tu modelo ya **está casado con una forma concreta de sigma(t)** y no puedes fácilmente experimentar.
+
+---
+
+## 🔬 ¿Afecta al schedule?
+
+**Sí. Completamente.**
+
+Cuando pasas un `sigma` directamente, ya estás **imponiendo un schedule fijo**, que en el caso del ejemplo es:
+
+\[
+\sigma(t) = \sigma \cdot t
+\quad \Rightarrow \quad
+\text{schedule}(t) = t
+\]
+
+Esto no solo afecta la varianza, sino también la forma en la que se calcula la derivada \(\frac{d\sigma^2(t)}{dt}\), que es **clave** en el coeficiente de difusión:
+
+\[
+\sqrt{ \frac{d\sigma^2(t)}{dt} } = \sqrt{2\sigma(t) \cdot \frac{d\sigma(t)}{dt}}
+\]
+
+Si el schedule cambia, todo este cálculo cambia. Tu implementación actual te permite **hacer esto dinámicamente**, la de tu profe no.
+
+---
+
+## ✅ Recomendación
+
+Tu enfoque con `sigma_min`, `sigma_max` y un `schedule` es más:
+
+- modular,
+- reutilizable,
+- coherente con la filosofía de *score-based generative models*,
+- y fácil de extender a otras variantes.
+
+💡 **Conclusión:** si estás trabajando en un marco generalizable como un framework de difusión o planeas experimentar con distintos tipos de ruido, **quédate con tu enfoque**.
+
+¿Quieres que te ayude a definir un `FixedSigmaSchedule` para cubrir también el caso de tu profe dentro de tu diseño actual?

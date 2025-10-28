@@ -1,0 +1,70 @@
+{
+    "dataset": {
+        "name": "CIFAR10",
+        "size": 50000,
+        "images_shape": [
+            3,
+            32,
+            32
+        ],
+        "num_classes": 10,
+        "num_samples": 50000,
+        "transform": "ToTensor()"
+    },
+    "diffusion": {
+        "type": "VP",
+        "params": {
+            "schedule": {
+                "schedule_type": "cosine",
+                "timesteps": 1000,
+                "s": 0.008
+            }
+        }
+    },
+    "model": {
+        "type": "DDPM",
+        "params": {
+            "in_channels": 3,
+            "out_channels": 3,
+            "base_channels": 32,
+            "channel_mults": [
+                1,
+                2,
+                2,
+                2
+            ],
+            "num_res_blocks": [
+                2,
+                2,
+                2,
+                2
+            ],
+            "attention_levels": [
+                1,
+                2
+            ],
+            "attention_heads": 4,
+            "dropout": 0.1,
+            "resamp_with_conv": true,
+            "num_classes": 10,
+            "activation": "SiLU",
+            "groups": 8,
+            "use_scale_shift_norm": false,
+            "init_scale": 0.0,
+            "interpolation_mode": "nearest"
+        }
+    },
+    "train": {
+        "lr": 0.001,
+        "batch_size": 128,
+        "optimizer": "Adam",
+        "n_threads": 8,
+        "epochs": 10,
+        "use_ema": true,
+        "ema_decay": 0.9999
+    },
+    "meta": {
+        "device": "cuda",
+        "created": "2025-05-06T19:21:33.143754"
+    }
+}
